@@ -23,7 +23,8 @@ const OrganicCanvas = ({ mode = 'light' }) => {
     let isAnimating = false;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
-    let devicePixelRatio = window.devicePixelRatio || 1;
+    // Au-delà de 1,5, ces traits très pâles ne gagnent rien et coûtent cher à dessiner
+    const devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
 
     // Adapter la résolution pour les écrans Retina
     const resize = () => {
@@ -225,7 +226,8 @@ const OrganicCanvas = ({ mode = 'light' }) => {
       updateAnimationState(entry.isIntersecting, undefined, undefined);
     }, { threshold: 0 });
 
-    observer.observe(sentinel);
+    // La grille n'est visible que derrière l'accueil : les autres sections ont un fond opaque
+    observer.observe(document.getElementById('home') || sentinel);
 
     return () => {
       console.log('[OrganicCanvas] UNMOUNTED');

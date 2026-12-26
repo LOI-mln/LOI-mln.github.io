@@ -4,16 +4,16 @@ import { Pause, Play, Maximize2 } from 'lucide-react';
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Vrai quand l'élément est assez visible à l'écran
-const useInView = (ref) => {
+const useInView = (ref, threshold = 0.35, rootMargin = '0px') => {
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.35 });
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold, rootMargin });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [ref]);
+  }, [ref, threshold, rootMargin]);
 
   return inView;
 };
@@ -59,6 +59,10 @@ const VideoStage = ({ title, footer, src, poster }) => {
   const frameRef = useRef(null);
   const videoRef = useRef(null);
   const inView = useInView(frameRef);
+  // L'affiche et la vidéo ne se chargent qu'à l'approche, pas dès l'arrivée sur le site
+  const near = useInView(frameRef, 0, '1500px 0px');
+  const [loaded, setLoaded] = useState(false);
+  if (near && !loaded) setLoaded(true);
   const [paused, setPaused] = useState(prefersReducedMotion);
 
   useEffect(() => {
@@ -104,8 +108,8 @@ const VideoStage = ({ title, footer, src, poster }) => {
       <video
         ref={videoRef}
         className="stage-video"
-        src={src}
-        poster={poster}
+        src={loaded ? src : undefined}
+        poster={loaded ? poster : undefined}
         muted
         loop
         playsInline

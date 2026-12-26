@@ -41,7 +41,7 @@ const AntigravityCanvas = ({
     // Mesurer les dimensions physiques du DOM et logguer les valeurs initiales
     let width = canvas.width = canvas.offsetWidth || window.innerWidth;
     let height = canvas.height = canvas.offsetHeight || window.innerHeight;
-    let devicePixelRatio = window.devicePixelRatio || 1;
+    const devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
 
     console.log(`[AntigravityCanvas] SIZE INIT - offsetSize: ${canvas.offsetWidth}x${canvas.offsetHeight}, windowSize: ${window.innerWidth}x${window.innerHeight}, finalDrawingBuffer: ${width}x${height}, DPI: ${devicePixelRatio}`);
 

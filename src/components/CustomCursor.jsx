@@ -53,42 +53,17 @@ const CustomCursor = () => {
     document.addEventListener('mouseleave', handleMouseLeaveViewport);
     document.addEventListener('mouseenter', handleMouseEnterViewport);
 
-    // Gérer le survol des éléments interactifs
-    const addHoverClass = (e) => {
-      isHoveredRef.current = true;
-      hoveredElRef.current = e ? e.currentTarget : null;
-      if (ringRef.current) ringRef.current.classList.add('cursor-hovered');
-      if (hudRef.current) hudRef.current.classList.add('hud-visible');
+    // Survol des éléments interactifs : un seul écouteur pour toute la page
+    const TARGETS = 'a, button, [role="button"], .interactive-card, input, textarea, .sk-node';
+    const setHovered = (el) => {
+      if (el === hoveredElRef.current) return;
+      hoveredElRef.current = el;
+      isHoveredRef.current = Boolean(el);
+      ringRef.current?.classList.toggle('cursor-hovered', Boolean(el));
+      hudRef.current?.classList.toggle('hud-visible', Boolean(el));
     };
-    
-    const removeHoverClass = () => {
-      isHoveredRef.current = false;
-      hoveredElRef.current = null;
-      if (ringRef.current) ringRef.current.classList.remove('cursor-hovered');
-      if (hudRef.current) hudRef.current.classList.remove('hud-visible');
-    };
-
-    const updateHoverListeners = () => {
-      const targets = document.querySelectorAll('a, button, [role="button"], .interactive-card, input, textarea, .sk-node');
-      targets.forEach((target) => {
-        target.removeEventListener('mouseenter', addHoverClass);
-        target.removeEventListener('mouseleave', removeHoverClass);
-        target.addEventListener('mouseenter', addHoverClass);
-        target.addEventListener('mouseleave', removeHoverClass);
-      });
-    };
-
-    // Liaison initiale des écouteurs
-    updateHoverListeners();
-
-    // Observer les modifications dynamiques du DOM
-    const observer = new MutationObserver(() => {
-      if (hoveredElRef.current && !document.body.contains(hoveredElRef.current)) {
-        removeHoverClass();
-      }
-      updateHoverListeners();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+    const handleMouseOver = (e) => setHovered(e.target.closest?.(TARGETS) ?? null);
+    document.addEventListener('mouseover', handleMouseOver);
 
     // Boucle d'animation fluide (interpolation)
     const renderCursor = () => {
@@ -118,6 +93,8 @@ const CustomCursor = () => {
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${mouse.x}px, ${mouse.y}px, 0) scale(${currentScale})`;
       }
+      // L'élément survolé a pu être retiré de la page sans que la souris bouge
+      if (hoveredElRef.current && !hoveredElRef.current.isConnected) setHovered(null);
       if (hudRef.current && isHoveredRef.current) {
         hudRef.current.textContent = `X:${Math.round(mouse.tx)} Y:${Math.round(mouse.ty)}`;
       }
@@ -133,7 +110,7 @@ const CustomCursor = () => {
       window.removeEventListener('mouseup', handleMouseUp);
       document.removeEventListener('mouseleave', handleMouseLeaveViewport);
       document.removeEventListener('mouseenter', handleMouseEnterViewport);
-      observer.disconnect();
+      document.removeEventListener('mouseover', handleMouseOver);
       cancelAnimationFrame(animationFrameId);
     };
   }, []);

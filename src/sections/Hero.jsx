@@ -108,16 +108,13 @@ const Hero = () => {
             }}
           >
             <img
-              src="/img/pp.png"
+              src="/img/pp.webp"
               alt="Milan LOÏ"
-              onError={(e) => {
-                e.target.src = 'img/pp.png';
-              }}
+              fetchPriority="high"
               style={{
                 width: '100%',
                 height: '100%',
                 objectFit: 'cover',
-                filter: 'grayscale(100%) contrast(1.02) brightness(1.03)',
                 maskImage: 'linear-gradient(to bottom, black 50%, rgba(0,0,0,0.6) 70%, transparent 92%)',
                 WebkitMaskImage: 'linear-gradient(to bottom, black 50%, rgba(0,0,0,0.6) 70%, transparent 92%)',
               }}
@@ -222,12 +219,10 @@ const Hero = () => {
           0% {
             opacity: 0;
             transform: translateY(50px) scale(0.96);
-            filter: grayscale(100%) contrast(1.05) blur(8px);
           }
           100% {
             opacity: 1;
             transform: translateY(0) scale(1);
-            filter: grayscale(100%) contrast(1.05) blur(0);
           }
         }
 
@@ -235,12 +230,10 @@ const Hero = () => {
           0% {
             opacity: 0;
             transform: translateY(60px) scale(0.9);
-            filter: blur(10px);
           }
           100% {
             opacity: 0.95;
             transform: translateY(0) scale(1);
-            filter: blur(0);
           }
         }
 
@@ -248,12 +241,10 @@ const Hero = () => {
           0% {
             opacity: 0;
             transform: translateY(30px);
-            filter: blur(4px);
           }
           100% {
             opacity: 1;
             transform: translateY(0);
-            filter: blur(0);
           }
         }
 

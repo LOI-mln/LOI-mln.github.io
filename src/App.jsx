@@ -53,19 +53,13 @@ function App() {
 
     requestAnimationFrame(raf);
 
-    // Recalibrer Lenis lors du redimensionnement ou des mutations
+    // Recalibrer Lenis lors du redimensionnement (il suit déjà seul la hauteur de la page)
     const handleResize = () => lenis.resize();
     window.addEventListener('resize', handleResize);
-
-    const observer = new MutationObserver(() => {
-      lenis.resize();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
 
     return () => {
       lenis.destroy();
       window.removeEventListener('resize', handleResize);
-      observer.disconnect();
     };
   }, []);
 
