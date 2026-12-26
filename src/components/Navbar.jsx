@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
+import SideRail from './SideRail';
+import useProjectScroll from '../hooks/useProjectScroll';
 
 const GithubIcon = ({ size = 18 }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -24,6 +26,9 @@ const Navbar = () => {
   const [isTitleVisible, setIsTitleVisible] = useState(false);
   
   const visibleTitlesRef = useRef(new Set());
+
+  // Pendant les projets, la barre laisse la place au rail latéral
+  const { inside: railed, active: activeProject } = useProjectScroll();
 
   // Détecter le défilement général pour le style de la barre
   useEffect(() => {
@@ -70,7 +75,8 @@ const Navbar = () => {
       }}
     >
       <div
-        className="glass-panel"
+        className={`glass-panel topbar ${railed ? 'topbar--away' : ''}`}
+        inert={railed}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         onClick={handleContainerClick}
@@ -82,9 +88,15 @@ const Navbar = () => {
           display: 'flex',
           justifyContent: isCollapsed ? 'center' : 'space-between',
           alignItems: 'center',
-          pointerEvents: 'auto',
+          pointerEvents: railed ? 'none' : 'auto',
           borderRadius: isCollapsed ? '50%' : (scrolled ? '50px' : '24px'),
-          transition: 'all 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+          transition: [
+            ...['max-width', 'padding', 'border-radius', 'box-shadow', 'background-color'].map((p) => `${p} 0.5s cubic-bezier(0.16, 1, 0.3, 1)`),
+            // Départ immédiat ; au retour, on attend que le rail se soit replié
+            ...['transform', 'clip-path'].map((p) => `${p} 360ms var(--ease-in-out) ${railed ? 0 : 160}ms`),
+            `opacity 120ms var(--ease-out) ${railed ? 240 : 160}ms`,
+            `visibility 0s ${railed ? 360 : 160}ms`,
+          ].join(', '),
           boxShadow: isCollapsed ? '0 8px 24px rgba(96, 165, 250, 0.18)' : (scrolled ? '0 12px 30px rgba(0, 0, 0, 0.05)' : '0 4px 15px rgba(0, 0, 0, 0.01)'),
           background: isCollapsed ? 'var(--navbar-bg-collapsed)' : (scrolled ? 'var(--navbar-bg-scrolled)' : 'var(--navbar-bg-idle)'),
           border: isCollapsed ? '1.5px solid var(--accent)' : '1px solid var(--border-color)',
@@ -256,6 +268,8 @@ const Navbar = () => {
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
+
+      <SideRail open={railed} active={activeProject} />
 
       {/* Menu mobile dépliant */}
       {mobileMenuOpen && !isCollapsed && (
